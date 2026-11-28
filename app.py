@@ -11,6 +11,8 @@ interest = st.text_input("Interests or exam topics")
 budget = st.number_input("Total available study hours before deadline", min_value=0., max_value=1000., value=12., step=.25)
 days = st.number_input("Days until exam or deadline", min_value=1, max_value=365, value=7)
 target = st.slider("Target proficiency (%)", 50, 100, 80)
+with st.expander("Individual goal deadlines (optional)"):
+    deadlines = {g: st.number_input(by_id[g]["title"] + " — due day", min_value=1, max_value=days, value=days, key="deadline_" + g + "_" + str(days)) for g in goals}
 with st.expander("Topic proficiency — use quiz or exam scores where possible", expanded=True):
     scores = {}
     for t in topics:
@@ -33,7 +35,7 @@ if st.button("Generate study plan", type="primary"):
         except Exception:
             st.error("Unable to load the optional local model. Disable semantic mode to use lexical recommendations.")
             st.stop()
-    plan = make_plan(topics, goals, scores, budget, days, interest, target, semantic)
+    plan = make_plan(topics, goals, scores, budget, days, interest, target, semantic, goal_deadlines=deadlines)
     a, b, c = st.columns(3)
     a.metric("Estimated study hours", plan["estimated_hours"])
     b.metric("Allocated hours", plan["allocated_hours"])
@@ -43,6 +45,8 @@ if st.button("Generate study plan", type="primary"):
     sessions = daily_schedule(plan, days)
     if sessions:
         st.dataframe(sessions, use_container_width=True, hide_index=True)
+        if any(s['Late'] for s in sessions):
+            st.warning('Some scheduled sessions fall after their goal deadlines. Increase available hours, revise goals, or adjust the plan.')
     else:
         st.info("No study sessions were allocated.")
     st.caption("Effort and priority are heuristic planning estimates, not validated predictions. Planned prerequisites are not completed until you study and reassess them.")

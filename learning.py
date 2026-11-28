@@ -62,7 +62,7 @@ def relevance(topics, query, semantic=None):
     return scores
 
 
-def make_plan(topics, goals, proficiency, budget_hours, deadline_days, interest="", target=80, semantic=None):
+def make_plan(topics, goals, proficiency, budget_hours, deadline_days, interest="", target=80, semantic=None, goal_deadlines=None):
     """Estimate gaps from supplied scores; allocate 15-minute blocks in dependency order.
 
     Unassessed topics are flagged and cannot be treated as mastered. A downstream
@@ -78,15 +78,20 @@ def make_plan(topics, goals, proficiency, budget_hours, deadline_days, interest=
     for value in proficiency.values():
         if value is not None and (not math.isfinite(value) or not 0 <= value <= 100):
             raise ValueError("Proficiency must be between 0 and 100")
-    needed = set()
-    def include(key):
-        if key in needed:
+    deadlines = {}
+    goal_deadlines = goal_deadlines or {}
+    for key, day in goal_deadlines.items():
+        if key not in goals or type(day) is not int or not 1 <= day <= deadline_days:
+            raise ValueError("Goal deadline must be an integer within the planning horizon")
+    def include(key, day):
+        if key in deadlines and deadlines[key] <= day:
             return
-        needed.add(key)
+        deadlines[key] = day
         for parent in index[key]["prerequisites"]:
-            include(parent)
+            include(parent, day)
     for goal in goals:
-        include(goal)
+        include(goal, goal_deadlines.get(goal, deadline_days))
+    needed = set(deadlines)
     scores = relevance(topics, interest, semantic)
     details = {}
     for key in needed:
@@ -95,11 +100,11 @@ def make_plan(topics, goals, proficiency, budget_hours, deadline_days, interest=
         gap = max(0, target - (known if known is not None else 0)) / target
         effort = math.ceil(t["hours"] * gap * 4) if gap else 0
         # Explicit heuristic, not a learned or validated time prediction.
-        urgency = min(1., 7. / deadline_days)
+        urgency = min(1., 7. / deadlines[key])
         priority = .55 * gap + .20 * scores[key] + .15 * urgency + .10 * (key in goals)
         details[key] = {"id": key, "title": t["title"], "subject": t["subject"],
                         "score": known, "gap": gap, "estimated_hours": effort / 4,
-                        "priority": priority, "allocated_hours": 0.,
+                        "priority": priority, "deadline_day": deadlines[key], "allocated_hours": 0.,
                         "status": "mastered" if not effort else "pending",
                         "reason": "Unassessed; confirm with a diagnostic" if known is None else "Gap from supplied score"}
     remaining = int(math.floor(budget_hours * 4 + 1e-9))
@@ -110,7 +115,7 @@ def make_plan(topics, goals, proficiency, budget_hours, deadline_days, interest=
         ready = [k for k in pending if set(index[k]["prerequisites"]) <= completed]
         if not ready:
             break
-        key = min(ready, key=lambda k: (-details[k]["priority"], k))
+        key = min(ready, key=lambda k: (deadlines[k], -details[k]["priority"], k))
         pending.remove(key)
         d = details[key]
         requested = round(d["estimated_hours"] * 4)
@@ -149,7 +154,7 @@ def daily_schedule(plan, days):
                 day += 1
                 remaining_today = daily_blocks + (day <= extra_days)
             session = min(remaining_today, remaining_topic)
-            sessions.append({"Day": day, "Topic": topic["title"], "Minutes": session * 15})
+            sessions.append({"Day": day, "Topic": topic["title"], "Minutes": session * 15, "Deadline day": topic.get("deadline_day", days), "Late": day > topic.get("deadline_day", days)})
             remaining_today -= session
             remaining_topic -= session
     return sessions
