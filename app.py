@@ -1,5 +1,5 @@
 import streamlit as st
-from learning import load_data, make_plan
+from learning import daily_schedule, load_data, make_plan
 
 st.set_page_config(page_title="Student Learning Recommender", layout="wide")
 st.title("Student Learning Recommender")
@@ -39,6 +39,12 @@ if st.button("Generate study plan", type="primary"):
     b.metric("Allocated hours", plan["allocated_hours"])
     c.metric("Unallocated hours", round(plan["unused_hours"], 2))
     st.dataframe(plan["topics"], use_container_width=True, hide_index=True)
+    st.subheader("Daily study schedule")
+    sessions = daily_schedule(plan, days)
+    if sessions:
+        st.dataframe(sessions, use_container_width=True, hide_index=True)
+    else:
+        st.info("No study sessions were allocated.")
     st.caption("Effort and priority are heuristic planning estimates, not validated predictions. Planned prerequisites are not completed until you study and reassess them.")
     for d in plan["topics"]:
         if d["status"] == "mastered":

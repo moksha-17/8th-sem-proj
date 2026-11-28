@@ -131,3 +131,25 @@ def make_plan(topics, goals, proficiency, budget_hours, deadline_days, interest=
     return {"topics": ordered, "estimated_hours": sum(d["estimated_hours"] for d in ordered),
             "allocated_hours": sum(d["allocated_hours"] for d in ordered),
             "unused_hours": budget_hours - sum(d["allocated_hours"] for d in ordered)}
+
+
+def daily_schedule(plan, days):
+    """Spread allocated quarter-hour blocks across days in prerequisite order."""
+    if type(days) is not int or days <= 0:
+        raise ValueError("Days must be a positive integer")
+    blocks = sum(round(topic["allocated_hours"] * 4) for topic in plan["topics"])
+    daily_blocks, extra_days = divmod(blocks, days)
+    sessions = []
+    day = 1
+    remaining_today = daily_blocks + (day <= extra_days)
+    for topic in plan["topics"]:
+        remaining_topic = round(topic["allocated_hours"] * 4)
+        while remaining_topic:
+            if not remaining_today:
+                day += 1
+                remaining_today = daily_blocks + (day <= extra_days)
+            session = min(remaining_today, remaining_topic)
+            sessions.append({"Day": day, "Topic": topic["title"], "Minutes": session * 15})
+            remaining_today -= session
+            remaining_topic -= session
+    return sessions

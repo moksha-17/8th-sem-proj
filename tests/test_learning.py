@@ -1,5 +1,5 @@
 import unittest
-from learning import load_data, make_plan, validate_topics, relevance
+from learning import daily_schedule, load_data, make_plan, validate_topics, relevance
 
 
 class LearningTests(unittest.TestCase):
@@ -26,6 +26,26 @@ class LearningTests(unittest.TestCase):
 
     def test_zero_budget(self):
         self.assertEqual(make_plan(self.topics, ["nlp"], {}, 0, 7)["allocated_hours"], 0)
+
+    def test_daily_schedule_preserves_order_and_allocated_time(self):
+        scores = dict.fromkeys(["statistics", "linear-algebra", "pandas"], 90)
+        plan = make_plan(self.topics, ["ml"], scores, 9.25, 3)
+        sessions = daily_schedule(plan, 3)
+        self.assertEqual(sum(s["Minutes"] for s in sessions), 555)
+        self.assertEqual([s["Day"] for s in sessions], sorted(s["Day"] for s in sessions))
+        self.assertEqual(
+            [sum(s["Minutes"] for s in sessions if s["Day"] == day) for day in (1, 2, 3)],
+            [195, 180, 180],
+        )
+        self.assertEqual(
+            list(dict.fromkeys(s["Topic"] for s in sessions)),
+            [t["title"] for t in plan["topics"] if t["allocated_hours"]],
+        )
+
+    def test_daily_schedule_empty_and_sparse(self):
+        self.assertEqual(daily_schedule(make_plan(self.topics, ["sql"], {}, 0, 7), 7), [])
+        sessions = daily_schedule(make_plan(self.topics, ["sql"], {}, 0.25, 7), 7)
+        self.assertEqual([(s["Day"], s["Minutes"]) for s in sessions], [(1, 15)])
 
     def test_relevance(self):
         s = relevance(self.topics, "sql database")
