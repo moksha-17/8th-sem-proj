@@ -1,0 +1,113 @@
+[
+  {
+    "id": "python",
+    "title": "Python fundamentals",
+    "subject": "Programming",
+    "prerequisites": [],
+    "hours": 8,
+    "keywords": "python variables loops functions programming"
+  },
+  {
+    "id": "sql",
+    "title": "SQL and relational databases",
+    "subject": "Databases",
+    "prerequisites": [],
+    "hours": 6,
+    "keywords": "sql joins queries database"
+  },
+  {
+    "id": "statistics",
+    "title": "Probability and statistics",
+    "subject": "Mathematics",
+    "prerequisites": [],
+    "hours": 10,
+    "keywords": "probability statistics distributions hypothesis testing"
+  },
+  {
+    "id": "linear-algebra",
+    "title": "Linear algebra",
+    "subject": "Mathematics",
+    "prerequisites": [],
+    "hours": 8,
+    "keywords": "vectors matrices linear algebra"
+  },
+  {
+    "id": "pandas",
+    "title": "Data analysis with pandas",
+    "subject": "Data Science",
+    "prerequisites": [
+      "python"
+    ],
+    "hours": 7,
+    "keywords": "pandas data cleaning analysis python"
+  },
+  {
+    "id": "algorithms",
+    "title": "Data structures and algorithms",
+    "subject": "Computer Science",
+    "prerequisites": [
+      "python"
+    ],
+    "hours": 12,
+    "keywords": "algorithms complexity arrays trees graphs"
+  },
+  {
+    "id": "ml",
+    "title": "Machine learning foundations",
+    "subject": "AI",
+    "prerequisites": [
+      "python",
+      "statistics",
+      "linear-algebra",
+      "pandas"
+    ],
+    "hours": 12,
+    "keywords": "machine learning classification regression evaluation"
+  },
+  {
+    "id": "deep-learning",
+    "title": "Neural networks",
+    "subject": "AI",
+    "prerequisites": [
+      "ml"
+    ],
+    "hours": 14,
+    "keywords": "deep learning neural networks backpropagation"
+  },
+  {
+    "id": "nlp",
+    "title": "Natural language processing",
+    "subject": "AI",
+    "prerequisites": [
+      "ml"
+    ],
+    "hours": 10,
+    "keywords": "natural language processing embeddings text"
+  },
+  {
+    "id": "cloud",
+    "title": "Cloud computing foundations",
+    "subject": "Cloud",
+    "prerequisites": [],
+    "hours": 8,
+    "keywords": "cloud deployment infrastructure networking"
+  },
+  {
+    "id": "web",
+    "title": "Web application development",
+    "subject": "Software",
+    "prerequisites": [
+      "python"
+    ],
+    "hours": 8,
+    "keywords": "web flask http api application"
+  },
+  {
+    "id": "security",
+    "title": "Cybersecurity foundations",
+    "subject": "Security",
+    "prerequisites": [],
+    "hours": 8,
+    "keywords": "security networks authentication threat modelling"
+  }
+]

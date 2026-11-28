@@ -1,74 +1,51 @@
-import pandas as pd
-import numpy as np
 import streamlit as st
-import time
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
+from learning import load_data, make_plan
 
-# Optimize Streamlit presentation view layout
-st.set_page_config(page_title="Course Recommender Engine", layout="wide")
-st.title("🎓 Machine Learning Course Recommender")
-st.caption("High-Performance Single-Process In-Memory Computing Paradigm")
-
-# Cache calculations to ensure sub-millisecond mathematical performance
-@st.cache_resource
-def initialize_and_compute_matrix():
-    # Load dataset directly into operational RAM from the local asset tier
-    try:
-        catalog_df = pd.read_csv("courses.csv")
-    except FileNotFoundError:
-        # Fallback dictionary matrix if the local file isn't populated
-        catalog_df = pd.DataFrame({
-            'id': [201, 202, 203, 204, 205, 206],
-            'title': ['Data Science Intro', 'Advanced ML', 'Software Eng', 'Cloud Architecture', 'Database Systems', 'Deep Neural Networks'],
-            'meta': [
-                'python data pandas stats machine learning foundational',
-                'ml ai python clustering optimization neural networks advanced',
-                'software engineering java architecture design patterns agile',
-                'cloud computing aws architecture distributed systems devops',
-                'database SQL indexing query optimization relational storage',
-                'deep learning neural networks computer vision ai python'
-            ]
-        })
-    
-    # NLP Engine: Syntactic filtering & high-dimensional feature space mapping
-    vec = TfidfVectorizer(stop_words='english')
-    matrix = vec.fit_transform(catalog_df['meta'].fillna(''))
-    
-    # Generate the comprehensive non-Euclidean angular similarity grid
-    sim_grid = cosine_similarity(matrix, matrix)
-    return catalog_df, sim_grid
-
-# Load data assets directly into persistent memory addresses
-courses_df, proximity_matrix = initialize_and_compute_matrix()
-
-# Phase 3: Presentation Layer Interactive Selection
-st.subheader("Select an Anchor Module")
-selected_title = st.selectbox("Choose a course from the platform catalog:", courses_df['title'].tolist())
-
-if selected_title:
-    # Capture event and extract the matching row index directly from RAM
-    idx = courses_df[courses_df['title'] == selected_title].index[0]
-    
-    # Benchmark computational processing latency
-    start_time = time.perf_counter()
-    similarity_scores = list(enumerate(proximity_matrix[idx]))
-    
-    # Sort the indices based on alignment, stripping out the self-matched core item
-    sorted_scores = sorted(similarity_scores, key=lambda x: x[1], reverse=True)[1:4]
-    execution_latency = (time.perf_counter() - start_time) * 1000 # Convert to ms
-
-    st.markdown("---")
-    st.subheader("Recommended Next-Sequence Educational Modules")
-    
-    # Render interactive layout columns reactively
-    cols = st.columns(len(sorted_scores))
-    for col, (recommend_idx, score) in zip(cols, sorted_scores):
-        with col:
-            st.info(f"**{courses_df.iloc[recommend_idx]['title']}**")
-            st.metric(label="Thematic Alignment", value=f"{score*100:.1f}%")
-            st.caption(f"Database Node ID: {courses_df.iloc[recommend_idx]['id']}")
-            
-    # System Status Performance Footer
-    st.markdown("---")
-    st.caption(f"⚡ In-Memory Vector Compute Latency: {execution_latency:.4f} ms | UI Status: Optimal")
+st.set_page_config(page_title="Student Learning Recommender", layout="wide")
+st.title("Student Learning Recommender")
+st.caption("Topic-level academic improvement plan based on your own proficiency, goals and available time.")
+topics, resources = load_data()
+by_id = {t["id"]: t for t in topics}
+goals = st.multiselect("Learning goals", list(by_id), format_func=lambda k: by_id[k]["title"])
+interest = st.text_input("Interests or exam topics")
+budget = st.number_input("Total available study hours before deadline", min_value=0., max_value=1000., value=12., step=.25)
+days = st.number_input("Days until exam or deadline", min_value=1, max_value=365, value=7)
+target = st.slider("Target proficiency (%)", 50, 100, 80)
+with st.expander("Topic proficiency — use quiz or exam scores where possible", expanded=True):
+    scores = {}
+    for t in topics:
+        v = st.number_input(t["title"] + " (%) — -1 means not assessed", min_value=-1, max_value=100, value=-1, key=t["id"])
+        scores[t["id"]] = None if v == -1 else v
+use_semantic = st.checkbox("Use optional locally installed sentence embedding model")
+model_path = st.text_input("Local model directory") if use_semantic else ""
+if st.button("Generate study plan", type="primary"):
+    if not goals:
+        st.warning("Select at least one learning goal.")
+        st.stop()
+    semantic = None
+    if use_semantic:
+        if not model_path:
+            st.error("Enter a local model directory.")
+            st.stop()
+        try:
+            from semantic import semantic_scores
+            semantic = semantic_scores(topics, interest or " ".join(by_id[g]["title"] for g in goals), model_path)
+        except Exception:
+            st.error("Unable to load the optional local model. Disable semantic mode to use lexical recommendations.")
+            st.stop()
+    plan = make_plan(topics, goals, scores, budget, days, interest, target, semantic)
+    a, b, c = st.columns(3)
+    a.metric("Estimated study hours", plan["estimated_hours"])
+    b.metric("Allocated hours", plan["allocated_hours"])
+    c.metric("Unallocated hours", round(plan["unused_hours"], 2))
+    st.dataframe(plan["topics"], use_container_width=True, hide_index=True)
+    st.caption("Effort and priority are heuristic planning estimates, not validated predictions. Planned prerequisites are not completed until you study and reassess them.")
+    for d in plan["topics"]:
+        if d["status"] == "mastered":
+            continue
+        with st.expander(d["title"] + " — " + d["status"]):
+            st.write(d["reason"])
+            for r in resources:
+                if r["topic"] == d["id"]:
+                    st.link_button(r["title"] + " (" + r["format"] + ")", r["url"])
+    st.info("Resource availability and fees may change. The catalog is a curated starter list, not an exhaustive or live provider search.")
