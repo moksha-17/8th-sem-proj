@@ -1,0 +1,86 @@
+[
+  {
+    "topic": "python",
+    "title": "Python tutorial",
+    "format": "documentation",
+    "url": "https://docs.python.org/3/tutorial/"
+  },
+  {
+    "topic": "python",
+    "title": "CS50 Python",
+    "format": "course",
+    "url": "https://cs50.harvard.edu/python/"
+  },
+  {
+    "topic": "sql",
+    "title": "PostgreSQL tutorial",
+    "format": "documentation",
+    "url": "https://www.postgresql.org/docs/current/tutorial.html"
+  },
+  {
+    "topic": "statistics",
+    "title": "Khan Academy statistics and probability",
+    "format": "course",
+    "url": "https://www.khanacademy.org/math/statistics-probability"
+  },
+  {
+    "topic": "linear-algebra",
+    "title": "MIT OpenCourseWare Linear Algebra",
+    "format": "course",
+    "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/"
+  },
+  {
+    "topic": "pandas",
+    "title": "pandas getting started",
+    "format": "documentation",
+    "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/"
+  },
+  {
+    "topic": "algorithms",
+    "title": "MIT OpenCourseWare Introduction to Algorithms",
+    "format": "course",
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/"
+  },
+  {
+    "topic": "ml",
+    "title": "Google Machine Learning Crash Course",
+    "format": "course",
+    "url": "https://developers.google.com/machine-learning/crash-course"
+  },
+  {
+    "topic": "ml",
+    "title": "scikit-learn user guide",
+    "format": "documentation",
+    "url": "https://scikit-learn.org/stable/user_guide.html"
+  },
+  {
+    "topic": "deep-learning",
+    "title": "PyTorch tutorials",
+    "format": "documentation",
+    "url": "https://pytorch.org/tutorials/"
+  },
+  {
+    "topic": "nlp",
+    "title": "Hugging Face NLP course",
+    "format": "course",
+    "url": "https://huggingface.co/learn/nlp-course/"
+  },
+  {
+    "topic": "cloud",
+    "title": "AWS Skill Builder",
+    "format": "course",
+    "url": "https://skillbuilder.aws/"
+  },
+  {
+    "topic": "web",
+    "title": "Flask tutorial",
+    "format": "documentation",
+    "url": "https://flask.palletsprojects.com/en/stable/tutorial/"
+  },
+  {
+    "topic": "security",
+    "title": "OWASP Top Ten",
+    "format": "documentation",
+    "url": "https://owasp.org/www-project-top-ten/"
+  }
+]
