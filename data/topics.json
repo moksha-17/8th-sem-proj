@@ -13,7 +13,7 @@
     "subject": "Databases",
     "prerequisites": [],
     "hours": 6,
-    "keywords": "sql joins queries database"
+    "keywords": "sql joins queries database group by having aggregation grouped records relational tables"
   },
   {
     "id": "statistics",
@@ -39,7 +39,7 @@
       "python"
     ],
     "hours": 7,
-    "keywords": "pandas data cleaning analysis python"
+    "keywords": "pandas data cleaning analysis python dataframe dataframes missing values nulls deduplication tabular data"
   },
   {
     "id": "algorithms",
@@ -49,7 +49,7 @@
       "python"
     ],
     "hours": 12,
-    "keywords": "algorithms complexity arrays trees graphs"
+    "keywords": "algorithms complexity arrays trees graphs tree traversal graph traversal breadth first depth first binary search"
   },
   {
     "id": "ml",
@@ -62,7 +62,7 @@
       "pandas"
     ],
     "hours": 12,
-    "keywords": "machine learning classification regression evaluation"
+    "keywords": "machine learning classification regression evaluation classifier validation data split regression continuous prediction house price"
   },
   {
     "id": "deep-learning",
@@ -82,7 +82,7 @@
       "ml"
     ],
     "hours": 10,
-    "keywords": "natural language processing embeddings text"
+    "keywords": "natural language processing embeddings text sentence embeddings sentences semantic similarity language vectors"
   },
   {
     "id": "cloud",
