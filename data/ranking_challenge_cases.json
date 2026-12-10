@@ -1,0 +1,8 @@
+[
+  {"query": "keep customers who bought at least three items", "relevant": ["sql"]},
+  {"query": "fill blank cells before making a chart", "relevant": ["pandas"]},
+  {"query": "find the shortest route through a network", "relevant": ["algorithms"]},
+  {"query": "predict tomorrow's temperature from historical observations", "relevant": ["ml"]},
+  {"query": "find documents that express the same idea in different words", "relevant": ["nlp"]},
+  {"query": "serve JSON from a Flask route", "relevant": ["web"]}
+]

@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from pathlib import Path
 
 from learning import DATA, load_data, relevance
 
@@ -33,9 +34,11 @@ def evaluate(topics, cases, score_query):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", help="Optional local Sentence Transformers model directory")
+    parser.add_argument("--cases", type=Path, default=DATA / "ranking_cases.json",
+                        help="Path to an alternative labeled query set")
     args = parser.parse_args()
     topics, _ = load_data()
-    cases = json.loads((DATA / "ranking_cases.json").read_text(encoding="utf-8"))
+    cases = json.loads(args.cases.read_text(encoding="utf-8"))
     results = {"lexical": evaluate(topics, cases, lambda query: relevance(topics, query))}
     if args.model:
         from functools import lru_cache

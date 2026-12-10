@@ -34,11 +34,23 @@ Run `python evaluate_ranking.py` to reproduce the lexical baseline. Add
 `--model /path/to/local/model` with the optional semantic dependencies installed
 to compare lexical, semantic, and hybrid scores on the same queries.
 
-On the 18 hand-labeled starter queries, lexical ranking found a relevant topic
-first for 12 queries (66.7%). Hit@3 and mean reciprocal rank were also 66.7%.
-The command lists missed queries for inspection. These results describe topic
-retrieval on a small developer-authored set. They do not measure student
-learning outcomes, resource quality, or performance on independently labeled queries.
+The original lexical baseline found a relevant topic first on 12 of 18
+developer-labeled queries. After expanding the topic vocabulary using the
+observed misses, it found a relevant topic first on all 18 tuning queries.
+
+Run `python evaluate_ranking.py --cases data/ranking_challenge_cases.json`
+for six separately written paraphrases. The tuned lexical model ranked a
+relevant topic first on 1 of 6 challenge queries, with the same Hit@3.
+Both sets are small and developer-authored. These scores measure retrieval
+on those queries only.
+
+## Demo walkthrough
+
+1. Choose SQL as your learning goal, a three-day deadline, and a two-hour budget.
+2. Take the SQL diagnostic. Answer one question correctly to record 50%.
+3. Set daily availability to 0, 0.5, and 1.25 hours, then generate the plan.
+4. Show the diagnostic score and topic gap, the 30- and 75-minute sessions
+   on days 2 and 3, and the suggested resources.
 
 ## Next development
 
