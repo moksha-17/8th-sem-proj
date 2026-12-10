@@ -39,10 +39,19 @@ developer-labeled queries. After expanding the topic vocabulary using the
 observed misses, it found a relevant topic first on all 18 tuning queries.
 
 Run `python evaluate_ranking.py --cases data/ranking_challenge_cases.json`
-for six separately written paraphrases. The tuned lexical model ranked a
-relevant topic first on 1 of 6 challenge queries, with the same Hit@3.
-Both sets are small and developer-authored. These scores measure retrieval
-on those queries only.
+for six separately written paraphrases. With the optional dependencies
+installed, pass `--model /path/to/all-MiniLM-L6-v2` to reproduce the comparison
+using a local copy of [all-MiniLM-L6-v2 at revision 1110a24](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41).
+
+| Mode | First on 18 tuning queries | First on 6 paraphrases | Top 3 on 6 paraphrases |
+|---|---:|---:|---:|
+| TF-IDF | 18/18 | 1/6 | 1/6 |
+| Semantic | 18/18 | 5/6 | 6/6 |
+| Hybrid | 18/18 | 5/6 | 6/6 |
+
+Both query sets are small and developer-authored. These scores measure topic
+retrieval on those queries only. The measured semantic and hybrid results
+were tied.
 
 ## Demo walkthrough
 
@@ -61,7 +70,7 @@ contains day numbers, topic names, and minutes.
 - Per-subject exams and deadlines, broader diagnostic coverage and topic-level evidence.
 - Learning preferences, feedback and local persistence.
 - Larger vetted topic/resource catalog, resource format and duration ranking.
-- Independent relevance judgments, real embedding-model results, and collaborative filtering when interaction data exists.
+- Independent relevance judgments and collaborative filtering when interaction data exists.
 - Flask/API and authentication track, browser testing, semantic-model testing and dependency lock.
 - No validated accuracy, external adoption or production readiness is claimed.
 
