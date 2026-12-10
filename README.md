@@ -50,7 +50,11 @@ on those queries only.
 2. Take the SQL diagnostic. Answer one question correctly to record 50%.
 3. Set daily availability to 0, 0.5, and 1.25 hours, then generate the plan.
 4. Show the diagnostic score and topic gap, the 30- and 75-minute sessions
-   on days 2 and 3, and the suggested resources.
+   on days 2 and 3, and the suggested resources. Download the timetable as CSV.
+
+The last generated plan stays visible during the current session. When inputs
+change, regenerate the plan before using the previous timetable. The CSV
+contains day numbers, topic names, and minutes.
 
 ## Next development
 

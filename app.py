@@ -1,3 +1,6 @@
+import csv
+from io import StringIO
+
 import streamlit as st
 from diagnostic import QUESTIONS, diagnostic_score
 from learning import daily_schedule, load_data, make_plan
@@ -56,7 +59,9 @@ with st.expander("Topic proficiency — use quiz or exam scores where possible",
         scores[t["id"]] = st.session_state.get("diagnostic_scores", {}).get(t["id"]) if v == -1 else v
 use_semantic = st.checkbox("Use optional locally installed sentence embedding model")
 model_path = st.text_input("Local model directory") if use_semantic else ""
+inputs = (goals, scores, budget, days, interest, target, daily_limits, use_semantic, model_path)
 if st.button("Generate study plan", type="primary"):
+    st.session_state.pop("generated_plan", None)
     if not goals:
         st.warning("Select at least one learning goal.")
         st.stop()
@@ -72,15 +77,31 @@ if st.button("Generate study plan", type="primary"):
             st.error("Unable to load the optional local model. Disable semantic mode to use lexical recommendations.")
             st.stop()
     plan = make_plan(topics, goals, scores, budget, days, interest, target, semantic)
+    sessions = daily_schedule(plan, days, daily_limits)
+    st.session_state["generated_plan"] = (inputs, plan, sessions)
+
+if "generated_plan" in st.session_state:
+    previous_inputs, plan, sessions = st.session_state["generated_plan"]
+    if inputs != previous_inputs:
+        st.info("Your inputs have changed. Generate again to update the displayed plan.")
     a, b, c = st.columns(3)
     a.metric("Estimated study hours", plan["estimated_hours"])
     b.metric("Allocated hours", plan["allocated_hours"])
     c.metric("Unallocated hours", round(plan["unused_hours"], 2))
     st.dataframe(plan["topics"], use_container_width=True, hide_index=True)
     st.subheader("Daily study schedule")
-    sessions = daily_schedule(plan, days, daily_limits)
     if sessions:
         st.dataframe(sessions, use_container_width=True, hide_index=True)
+        schedule_csv = StringIO(newline="")
+        writer = csv.DictWriter(schedule_csv, fieldnames=["Day", "Topic", "Minutes"])
+        writer.writeheader()
+        writer.writerows(sessions)
+        st.download_button(
+            "Download schedule CSV",
+            schedule_csv.getvalue(),
+            file_name="study-schedule.csv",
+            mime="text/csv",
+        )
     else:
         st.info("No study sessions were allocated.")
     st.caption("Effort and priority are heuristic planning estimates, not validated predictions. Planned prerequisites are not completed until you study and reassess them.")
