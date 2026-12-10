@@ -1,4 +1,5 @@
 import streamlit as st
+from diagnostic import QUESTIONS, diagnostic_score
 from learning import daily_schedule, load_data, make_plan
 
 st.set_page_config(page_title="Student Learning Recommender", layout="wide")
@@ -11,11 +12,34 @@ interest = st.text_input("Interests or exam topics")
 budget = st.number_input("Total available study hours before deadline", min_value=0., max_value=1000., value=12., step=.25)
 days = st.number_input("Days until exam or deadline", min_value=1, max_value=365, value=7)
 target = st.slider("Target proficiency (%)", 50, 100, 80)
+with st.expander("Quick diagnostic"):
+    topic = st.selectbox("Diagnostic topic", list(QUESTIONS), format_func=lambda key: by_id[key]["title"])
+    questions = QUESTIONS[topic]
+    with st.form(key=f"diagnostic-{topic}"):
+        answers = [
+            st.radio(prompt, range(len(options)), index=None, format_func=options.__getitem__)
+            for prompt, options, _ in questions
+        ]
+        submitted = st.form_submit_button("Score diagnostic")
+    diagnostic_scores = st.session_state.setdefault("diagnostic_scores", {})
+    if submitted:
+        score = diagnostic_score(topic, answers)
+        if score is None:
+            st.warning("Answer both questions to record a new score.")
+        else:
+            diagnostic_scores[topic] = score
+            for index, ((prompt, options, correct), answer) in enumerate(zip(questions, answers), 1):
+                if answer != correct:
+                    st.write(f"Question {index} · {prompt} Correct answer: {options[correct]}")
+    if topic in diagnostic_scores:
+        st.write(f"Recorded diagnostic score: {diagnostic_scores[topic]:.0f}%")
+    st.caption("Two questions per topic give a rough estimate. Enter a manual score below to override it.")
+
 with st.expander("Topic proficiency — use quiz or exam scores where possible", expanded=True):
     scores = {}
     for t in topics:
-        v = st.number_input(t["title"] + " (%) — -1 means not assessed", min_value=-1, max_value=100, value=-1, key=t["id"])
-        scores[t["id"]] = None if v == -1 else v
+        v = st.number_input(t["title"] + " (%) — -1 uses the diagnostic if available", min_value=-1, max_value=100, value=-1, key=t["id"])
+        scores[t["id"]] = st.session_state.get("diagnostic_scores", {}).get(t["id"]) if v == -1 else v
 use_semantic = st.checkbox("Use optional locally installed sentence embedding model")
 model_path = st.text_input("Local model directory") if use_semantic else ""
 if st.button("Generate study plan", type="primary"):

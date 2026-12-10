@@ -14,6 +14,10 @@ python -m unittest discover -s tests -v
 
 Optional semantic retrieval: install requirements-semantic.txt and select an existing local Sentence Transformers model directory. The app does not download a model automatically. Default lexical mode uses TF-IDF and cosine similarity without credentials.
 
+## Quick diagnostic
+
+Answer both questions for any supported topic (Python, SQL, statistics or ML). Completed diagnostics supply an initial topic score for the current session. Enter a manual proficiency score to override it. Unsupported or unanswered topics remain unassessed unless you enter a score. The starter questions cover a small part of each topic and have no validated mastery thresholds.
+
 ## Method and limitations
 
 The proficiency gap is the distance from the selected target, divided by the target. Unknown scores are explicitly marked unassessed and conservatively budgeted as a full gap. Estimated effort is a curated topic baseline multiplied by the gap, rounded up to 15 minutes. These are heuristics, not empirically validated effort predictions. Priority blends gap, lexical/optional semantic relevance, a global deadline urgency term and goal membership; urgency is common to all topics in one plan. A prerequisite must be mastered or fully scheduled before a dependent topic is scheduled. The schedule spreads allocated 15-minute blocks across the days before the deadline, with daily loads differing by at most 15 minutes. Read sessions within each day from top to bottom to preserve prerequisite order. A scheduled topic is not evidence of learning.
@@ -22,7 +26,7 @@ The starter catalog has 12 topics and 14 resource links. Links have not been liv
 
 ## Next development
 
-- Per-subject exams and deadlines, diagnostic quizzes and topic-level evidence.
+- Per-subject exams and deadlines, broader diagnostic coverage and topic-level evidence.
 - Day-specific availability, learning preferences, feedback and local persistence.
 - Larger vetted topic/resource catalog, resource format and duration ranking.
 - Evaluation against labeled relevance judgments, optional BM25 and collaborative filtering when real interaction data exists.
