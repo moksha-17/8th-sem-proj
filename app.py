@@ -11,6 +11,20 @@ goals = st.multiselect("Learning goals", list(by_id), format_func=lambda k: by_i
 interest = st.text_input("Interests or exam topics")
 budget = st.number_input("Total available study hours before deadline", min_value=0., max_value=1000., value=12., step=.25)
 days = st.number_input("Days until exam or deadline", min_value=1, max_value=365, value=7)
+daily_limits = None
+if st.checkbox("Set a different study limit for each day"):
+    daily_blocks, extra_days = divmod(round(budget * 4), days)
+    with st.expander("Daily availability", expanded=True):
+        daily_limits = [
+            round(st.number_input(
+                f"Day {day} available hours", min_value=0., max_value=24.,
+                value=min(24., (daily_blocks + (day <= extra_days)) / 4),
+                step=.25, key=f"availability-{day}",
+            ) * 4)
+            for day in range(1, days + 1)
+        ]
+    budget = min(budget, sum(daily_limits) / 4)
+    st.caption(f"Usable study budget: {budget:g} hours. Set a day to zero to skip it.")
 target = st.slider("Target proficiency (%)", 50, 100, 80)
 with st.expander("Quick diagnostic"):
     topic = st.selectbox("Diagnostic topic", list(QUESTIONS), format_func=lambda key: by_id[key]["title"])
@@ -64,7 +78,7 @@ if st.button("Generate study plan", type="primary"):
     c.metric("Unallocated hours", round(plan["unused_hours"], 2))
     st.dataframe(plan["topics"], use_container_width=True, hide_index=True)
     st.subheader("Daily study schedule")
-    sessions = daily_schedule(plan, days)
+    sessions = daily_schedule(plan, days, daily_limits)
     if sessions:
         st.dataframe(sessions, use_container_width=True, hide_index=True)
     else:

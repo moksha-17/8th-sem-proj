@@ -47,6 +47,13 @@ class LearningTests(unittest.TestCase):
         sessions = daily_schedule(make_plan(self.topics, ["sql"], {}, 0.25, 7), 7)
         self.assertEqual([(s["Day"], s["Minutes"]) for s in sessions], [(1, 15)])
 
+    def test_daily_limits_skip_unavailable_days(self):
+        plan = make_plan(self.topics, ["sql"], {}, 1.75, 3)
+        sessions = daily_schedule(plan, 3, [0, 2, 5])
+        self.assertEqual([(s["Day"], s["Minutes"]) for s in sessions], [(2, 30), (3, 75)])
+        with self.assertRaises(ValueError):
+            daily_schedule(plan, 3, [0, 2, 4])
+
     def test_relevance(self):
         s = relevance(self.topics, "sql database")
         self.assertGreater(s["sql"], s["deep-learning"])

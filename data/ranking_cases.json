@@ -1,0 +1,20 @@
+[
+  {"query": "for loops and writing functions", "relevant": ["python"]},
+  {"query": "filter grouped records after aggregation", "relevant": ["sql"]},
+  {"query": "combine rows from two database tables", "relevant": ["sql"]},
+  {"query": "probability of two independent events", "relevant": ["statistics"]},
+  {"query": "multiply matrices and vectors", "relevant": ["linear-algebra"]},
+  {"query": "clean missing values in a dataframe", "relevant": ["pandas"]},
+  {"query": "remove duplicate rows from a data frame", "relevant": ["pandas"]},
+  {"query": "what is the time complexity of binary search", "relevant": ["algorithms"]},
+  {"query": "traverse a tree or a graph", "relevant": ["algorithms"]},
+  {"query": "split data before evaluating a classifier", "relevant": ["ml"]},
+  {"query": "predict a continuous house price", "relevant": ["ml"]},
+  {"query": "backpropagation and hidden layers", "relevant": ["deep-learning"]},
+  {"query": "represent sentences as embedding vectors", "relevant": ["nlp"]},
+  {"query": "deploy virtual machines and network infrastructure", "relevant": ["cloud"]},
+  {"query": "build a Flask HTTP endpoint", "relevant": ["web"]},
+  {"query": "threat modelling and authentication", "relevant": ["security"]},
+  {"query": "train a text classification model", "relevant": ["ml", "nlp"]},
+  {"query": "use Python to clean and analyze tabular data", "relevant": ["pandas"]}
+]

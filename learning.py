@@ -133,21 +133,29 @@ def make_plan(topics, goals, proficiency, budget_hours, deadline_days, interest=
             "unused_hours": budget_hours - sum(d["allocated_hours"] for d in ordered)}
 
 
-def daily_schedule(plan, days):
+def daily_schedule(plan, days, daily_limits=None):
     """Spread allocated quarter-hour blocks across days in prerequisite order."""
     if type(days) is not int or days <= 0:
         raise ValueError("Days must be a positive integer")
     blocks = sum(round(topic["allocated_hours"] * 4) for topic in plan["topics"])
-    daily_blocks, extra_days = divmod(blocks, days)
+    if daily_limits is None:
+        daily_blocks, extra_days = divmod(blocks, days)
+        capacities = [daily_blocks + (day < extra_days) for day in range(days)]
+    else:
+        if len(daily_limits) != days or any(type(limit) is not int or limit < 0 for limit in daily_limits):
+            raise ValueError("Provide one non-negative quarter-hour limit per day")
+        capacities = daily_limits
+        if sum(capacities) < blocks:
+            raise ValueError("Daily limits cannot fit the allocated study time")
+    available = iter(enumerate(capacities, start=1))
     sessions = []
-    day = 1
-    remaining_today = daily_blocks + (day <= extra_days)
+    day = 0
+    remaining_today = 0
     for topic in plan["topics"]:
         remaining_topic = round(topic["allocated_hours"] * 4)
         while remaining_topic:
-            if not remaining_today:
-                day += 1
-                remaining_today = daily_blocks + (day <= extra_days)
+            while not remaining_today:
+                day, remaining_today = next(available)
             session = min(remaining_today, remaining_topic)
             sessions.append({"Day": day, "Topic": topic["title"], "Minutes": session * 15})
             remaining_today -= session
